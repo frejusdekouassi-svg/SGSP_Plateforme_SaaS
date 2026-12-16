@@ -39,7 +39,7 @@
           <p class="text-xs text-emerald-300">Système Intégré de Gestion Scolaire et Professionnelle</p>
         </div>
       </div>
- 
+
       <!-- FILTERS & ROLE SWITCHER -->
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <div class="relative">
@@ -67,6 +67,7 @@
             <option value="DIRECTEUR" class="text-slate-900">Profil : Directeur d'Établissement</option>
             <option value="COMPTABLE" class="text-slate-900">Profil : Comptable / Caissier</option>
             <option value="PEDAGOGUE" class="text-slate-900">Profil : Responsable Pédagogique</option>
+            <option value="ENSEIGNANT" class="text-slate-900">Profil : Enseignant / Formateur</option>
             <option value="RH" class="text-slate-900">Profil : Responsable RH</option>
             <option value="PARENT" class="text-slate-900">Profil : Portail Parent / Apprenant</option>
           </select>
@@ -97,7 +98,7 @@
   <!-- FOOTER -->
   <footer class="bg-white border-t border-slate-200 py-4 px-4 text-xs text-slate-500 no-print">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <span>SGSP Cloud v1.0 — Système Intégré de Gestion Scolaire & Professionnelle (Côte d'Ivoire)</span>
+      <span>SGSP Cloud v2.0 — Système Intégré de Gestion Scolaire & Professionnelle (Côte d'Ivoire)</span>
       <span>Devise : Franc CFA (FCFA / XOF) • Paiements : Wave, Orange Money, MTN MoMo, Moov Money, Espèces, Virement</span>
     </div>
   </footer>
@@ -122,6 +123,8 @@ let state = {
   campus: "ALL",
   year: "2025-2026",
   search: "",
+  timetableMode: "CLASSE", // CLASSE | ENSEIGNANT | SALLE
+  selectedTimetableKey: "Terminale D",
   students: [
     { id: 1, matricule: "SGSP-2026-0001", nom: "KOUASSI Aya Mariam", genre: "F", naissance: "2009-04-12", campus: "COCODY", cycle: "Secondaire", classe: "Terminale D", parent: "M. KOUASSI Koffi", tel: "+225 07 08 45 12 30", scolariteTotal: 450000, scolaritePayee: 450000, absences: 1, notes: { maths: 15.5, pc: 14.0, svt: 16.0, fr: 13.5 }, statut: "Soldé" },
     { id: 2, matricule: "SGSP-2026-0002", nom: "TRAORÉ Mamadou", genre: "M", naissance: "2006-09-23", campus: "YOPOUGON", cycle: "Formation Pro", classe: "BT Électrotechnique", parent: "Mme TRAORÉ Fatoumata", tel: "+225 05 44 19 88 10", scolariteTotal: 380000, scolaritePayee: 250000, absences: 3, notes: { maths: 13.0, pc: 15.0, svt: 12.5, fr: 11.5 }, statut: "Partiel" },
@@ -145,7 +148,27 @@ let state = {
     { id: "RH-01", nom: "M. KOUAMÉ Jean-Baptiste", role: "Enseignant Mathématiques", campus: "COCODY", contrat: "CDI", heuresPrevues: 72, heuresFaites: 70, tauxHoraire: 6500, presence: "98%" },
     { id: "RH-02", nom: "Mme TOURÉ Mariame", role: "Formatrice Comptabilité", campus: "YOPOUGON", contrat: "Vacataire", heuresPrevues: 48, heuresFaites: 48, tauxHoraire: 8000, presence: "100%" },
     { id: "RH-03", nom: "M. GNAORÉ Sylvain", role: "Censeur / Resp. Pédagogique", campus: "YAMOUSSOUKRO", contrat: "CDI", heuresPrevues: 160, heuresFaites: 160, tauxHoraire: 3500, presence: "99%" },
-    { id: "RH-04", nom: "Mlle YAO Edwige", role: "Comptable Principale", campus: "COCODY", contrat: "CDI", heuresPrevues: 160, heuresFaites: 160, tauxHoraire: 3800, presence: "100%" }
+    { id: "RH-04", nom: "Mlle YAO Edwige", role: "Comptable Principale", campus: "COCODY", contrat: "CDI", heuresPrevues: 160, heuresFaites: 160, tauxHoraire: 3800, presence: "100%" },
+    { id: "RH-05", nom: "Ing. DIABATÉ Sekou", role: "Formateur Électrotechnique", campus: "YOPOUGON", contrat: "CDI", heuresPrevues: 80, heuresFaites: 78, tauxHoraire: 7500, presence: "98%" },
+    { id: "RH-06", nom: "Mme ASSI Clarisse", role: "Enseignante Français & Littérature", campus: "YAMOUSSOUKRO", contrat: "CDI", heuresPrevues: 64, heuresFaites: 64, tauxHoraire: 6000, presence: "100%" }
+  ],
+  schedules: [
+    { id: 101, campus: "COCODY", classe: "Terminale D", jour: "Lundi", horaire: "08h00 - 10h00", matiere: "Mathématiques", enseignant: "M. KOUAMÉ Jean-Baptiste", salle: "Salle B4", appelFait: true, cahierTexte: "Nombres complexes et géométrie" },
+    { id: 102, campus: "COCODY", classe: "Terminale D", jour: "Lundi", horaire: "10h15 - 12h15", matiere: "Physique-Chimie", enseignant: "Dr BÉCHIO Marc", salle: "Labo Physique 1", appelFait: false, cahierTexte: "" },
+    { id: 103, campus: "COCODY", classe: "Terminale D", jour: "Mardi", horaire: "08h00 - 10h00", matiere: "SVT", enseignant: "Mme N'DRI Solange", salle: "Labo SVT 2", appelFait: false, cahierTexte: "" },
+    { id: 104, campus: "COCODY", classe: "Terminale D", jour: "Jeudi", horaire: "08h00 - 10h00", matiere: "Mathématiques", enseignant: "M. KOUAMÉ Jean-Baptiste", salle: "Salle B4", appelFait: false, cahierTexte: "" },
+    { id: 105, campus: "COCODY", classe: "CM2 B", jour: "Lundi", horaire: "08h00 - 10h00", matiere: "Calcul & Problèmes", enseignant: "M. AKA Emmanuel", salle: "Salle Primaire 5", appelFait: true, cahierTexte: "Fractions décimales" },
+    { id: 106, campus: "COCODY", classe: "CM2 B", jour: "Mardi", horaire: "10h15 - 12h15", matiere: "Expression Écrite", enseignant: "M. AKA Emmanuel", salle: "Salle Primaire 5", appelFait: false, cahierTexte: "" },
+    { id: 107, campus: "COCODY", classe: "CM2 B", jour: "Vendredi", horaire: "08h00 - 10h00", matiere: "Éveil Scientifique", enseignant: "M. AKA Emmanuel", salle: "Salle Primaire 5", appelFait: false, cahierTexte: "" },
+    { id: 108, campus: "YOPOUGON", classe: "BT Électrotechnique", jour: "Lundi", horaire: "08h00 - 12h00", matiere: "Atelier Câblage & Moteurs", enseignant: "Ing. DIABATÉ Sekou", salle: "Atelier Élec A", appelFait: true, cahierTexte: "Démarrage étoile-triangle" },
+    { id: 109, campus: "YOPOUGON", classe: "BT Électrotechnique", jour: "Mercredi", horaire: "08h00 - 11h00", matiere: "Mathématiques Appliquées", enseignant: "M. KOUAMÉ Jean-Baptiste", salle: "Salle Pro 2", appelFait: false, cahierTexte: "" },
+    { id: 110, campus: "YOPOUGON", classe: "BT Électrotechnique", jour: "Jeudi", horaire: "14h00 - 17h00", matiere: "Schémas & Automatisme", enseignant: "Ing. DIABATÉ Sekou", salle: "Atelier Élec A", appelFait: false, cahierTexte: "" },
+    { id: 111, campus: "YOPOUGON", classe: "CQP Comptabilité & Gestion", jour: "Lundi", horaire: "14h00 - 17h00", matiere: "Comptabilité Générale OHADA", enseignant: "Mme TOURÉ Mariame", salle: "Salle Info SAGE", appelFait: true, cahierTexte: "Opérations courantes et TVA" },
+    { id: 112, campus: "YOPOUGON", classe: "CQP Comptabilité & Gestion", jour: "Mercredi", horaire: "14h00 - 17h00", matiere: "Pratique Logiciel SAGE 100", enseignant: "Mme TOURÉ Mariame", salle: "Salle Info SAGE", appelFait: false, cahierTexte: "" },
+    { id: 113, campus: "YAMOUSSOUKRO", classe: "3ème A", jour: "Lundi", horaire: "08h00 - 10h00", matiere: "Français (Orthographe/Rédaction)", enseignant: "Mme ASSI Clarisse", salle: "Salle Yam-3", appelFait: true, cahierTexte: "Préparation BEPC - Étude de texte" },
+    { id: 114, campus: "YAMOUSSOUKRO", classe: "3ème A", jour: "Mardi", horaire: "08h00 - 10h00", matiere: "Mathématiques", enseignant: "M. GNAORÉ Sylvain", salle: "Salle Yam-3", appelFait: false, cahierTexte: "" },
+    { id: 115, campus: "YAMOUSSOUKRO", classe: "1ère A2", jour: "Mardi", horaire: "10h15 - 12h15", matiere: "Littérature & Philosophie", enseignant: "Mme ASSI Clarisse", salle: "Salle Yam-1", appelFait: false, cahierTexte: "" },
+    { id: 116, campus: "YAMOUSSOUKRO", classe: "1ère A2", jour: "Jeudi", horaire: "10h15 - 12h15", matiere: "Français Méthodologie", enseignant: "Mme ASSI Clarisse", salle: "Salle Yam-1", appelFait: false, cahierTexte: "" }
   ],
   proSessions: [
     { code: "FP-2026-EL", titre: "BT Électrotechnique & Maintenance", campus: "YOPOUGON", formateur: "Ing. DIABATÉ", inscrits: 42, entreprisePartenaire: "CIE / Ivoire Élec", tauxStage: "86%", statut: "En cours" },
@@ -166,11 +189,11 @@ let state = {
 // ==================== CONFIGURATION RBAC ====================
 const ROLE_CONFIG = {
   FONDATEUR: {
-    desc: "Vue consolidée Fondateur : accès complet aux finances, effectifs, pédagogie, RH et audit des 3 campus.",
+    desc: "Vue consolidée Fondateur : accès complet aux finances, effectifs, emplois du temps multi-classes, pédagogie et RH des 3 campus.",
     tabs: ["dashboard", "apprenants", "finances", "pedagogie", "formation_pro", "rh", "logistique", "architecture"]
   },
   DIRECTEUR: {
-    desc: "Vue Directeur d'Établissement : pilotage opérationnel, inscriptions, discipline, notes et recouvrement local.",
+    desc: "Vue Directeur d'Établissement : pilotage opérationnel, validation des emplois du temps, inscriptions, notes et recouvrement.",
     tabs: ["dashboard", "apprenants", "finances", "pedagogie", "formation_pro", "logistique"]
   },
   COMPTABLE: {
@@ -178,15 +201,19 @@ const ROLE_CONFIG = {
     tabs: ["dashboard", "finances", "apprenants"]
   },
   PEDAGOGUE: {
-    desc: "Vue Responsable Pédagogique : saisie des notes, calcul des moyennes, bulletins, emplois du temps et sessions Pro.",
+    desc: "Vue Responsable Pédagogique / Censeur : création et planification des emplois du temps multi-classes, saisie des notes et bulletins.",
     tabs: ["pedagogie", "formation_pro", "apprenants"]
+  },
+  ENSEIGNANT: {
+    desc: "Portail Enseignant / Formateur : consultation de mon emploi du temps personnel, appel des présences, cahier de texte et saisie de notes.",
+    tabs: ["espace_enseignant", "pedagogie"]
   },
   RH: {
     desc: "Vue Ressources Humaines : contrats enseignants/formateurs, volumes horaires, présences et masse salariale.",
     tabs: ["rh", "dashboard"]
   },
   PARENT: {
-    desc: "Portail Famille / Apprenant : consultation du dossier scolaire, bulletin trimestriel, absences et paiement Mobile Money.",
+    desc: "Portail Famille / Apprenant : consultation du dossier scolaire, emploi du temps de la classe, bulletin et paiement Mobile Money.",
     tabs: ["portail_parent"]
   }
 };
@@ -195,7 +222,8 @@ const TAB_LABELS = {
   dashboard: { label: "Tableau de bord", icon: "layout-dashboard" },
   apprenants: { label: "Inscriptions & Dossiers", icon: "users" },
   finances: { label: "Finances & Mobile Money", icon: "wallet" },
-  pedagogie: { label: "Pédagogie & Bulletins", icon: "book-open" },
+  pedagogie: { label: "Pédagogie & Emplois du temps", icon: "book-open" },
+  espace_enseignant: { label: "Mon Espace Enseignant", icon: "calendar-clock" },
   formation_pro: { label: "Formation Pro & Stages", icon: "briefcase" },
   rh: { label: "Ressources Humaines", icon: "user-check" },
   logistique: { label: "Patrimoine & Com'", icon: "building-2" },
@@ -206,7 +234,6 @@ const TAB_LABELS = {
 // ==================== UTILITAIRES ====================
 const fmtFCFA = (n) => new Intl.NumberFormat("fr-FR").format(Math.round(n)) + " FCFA";
 const calcMoyenne = (notes) => {
-  // Coeffs: Maths 4, PC 3, SVT 2, Français 3 => total 12
   const sum = notes.maths * 4 + notes.pc * 3 + notes.svt * 2 + notes.fr * 3;
   return (sum / 12).toFixed(2);
 };
@@ -262,7 +289,6 @@ function switchTab(tab) {
 // ==================== VUE 1 : TABLEAU DE BORD FONDATEUR ====================
 function renderDashboard() {
   const list = filteredStudents();
-  // Facteur multiplicatif réaliste pour simuler l'échelle du groupe complet en plus des dossiers détaillés
   const scaleFactor = state.campus === "ALL" ? 408 : 136;
   const totalApprenants = list.length * scaleFactor;
   const totalFacture = list.reduce((a, b) => a + b.scolariteTotal, 0) * scaleFactor;
@@ -327,7 +353,6 @@ function renderDashboard() {
 
     <!-- GRAPHIQUES & COMPARATIF ÉTABLISSEMENTS -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Évolution Mensuelle des Encaissements -->
       <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
         <div class="flex items-center justify-between mb-4">
           <div>
@@ -359,7 +384,6 @@ function renderDashboard() {
         </div>
       </div>
 
-      <!-- Répartition par Canaux Mobile Money -->
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
         <h2 class="font-bold text-slate-900 text-sm">Répartition des modes de paiement</h2>
         <div class="space-y-3 text-xs">
@@ -493,7 +517,7 @@ function renderApprenants() {
                     <span class="${badge} px-2.5 py-0.5 rounded-full font-semibold text-[11px]">${reste === 0 ? 'Soldé' : s.statut}</span>
                   </td>
                   <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-                    <button onclick="openCertificatModal(${s.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-md font-medium" title="Éditer le certificat de scolarité">
+                    <button onclick="openCertificatModal(${s.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-md font-medium">
                       Certificat
                     </button>
                     <button onclick="openBulletinModal(${s.id})" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-md font-medium">
@@ -548,7 +572,6 @@ function renderFinances() {
       </div>
     </div>
 
-    <!-- JOURNAL DES ENCAISSEMENTS -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
         <h2 class="font-bold text-slate-900 text-sm">Journal des encaissements & Quittances</h2>
@@ -594,7 +617,6 @@ function renderFinances() {
       </div>
     </div>
 
-    <!-- IMPAYÉS & RELANCES + DÉPENSES -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
         <h3 class="font-bold text-slate-900 text-sm">Suivi des impayés & Relances WhatsApp / SMS</h3>
@@ -637,20 +659,96 @@ function renderFinances() {
   `;
 }
 
-// ==================== VUE 4 : PÉDAGOGIE, NOTES & EMPLOIS DU TEMPS ====================
+// ==================== VUE 4 : PÉDAGOGIE & EMPLOIS DU TEMPS MULTI-CLASSES ====================
 function renderPedagogie() {
   const list = filteredStudents();
-  // Calcul des rangs
   const ranked = [...list].sort((a, b) => parseFloat(calcMoyenne(b.notes)) - parseFloat(calcMoyenne(a.notes)));
+
+  // Filtrage des créneaux selon le campus actif
+  const campusSchedules = state.schedules.filter(sc => state.campus === "ALL" || sc.campus === state.campus);
+
+  // Liste dynamique selon le mode (CLASSE, ENSEIGNANT, SALLE)
+  let options = [];
+  if (state.timetableMode === "CLASSE") {
+    options = [...new Set(campusSchedules.map(s => s.classe))];
+  } else if (state.timetableMode === "ENSEIGNANT") {
+    options = [...new Set(campusSchedules.map(s => s.enseignant))];
+  } else {
+    options = [...new Set(campusSchedules.map(s => s.salle))];
+  }
+
+  if (options.length > 0 && !options.includes(state.selectedTimetableKey)) {
+    state.selectedTimetableKey = options[0];
+  }
+
+  const displayedSlots = campusSchedules.filter(sc => {
+    if (state.timetableMode === "CLASSE") return sc.classe === state.selectedTimetableKey;
+    if (state.timetableMode === "ENSEIGNANT") return sc.enseignant === state.selectedTimetableKey;
+    return sc.salle === state.selectedTimetableKey;
+  });
+
+  const jours = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"];
+  const canEditTimetable = ["FONDATEUR", "DIRECTEUR", "PEDAGOGUE"].includes(state.role);
 
   return `
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-xl font-bold text-slate-900">Gestion Pédagogique, Saisie des Notes & Bulletins</h1>
-        <p class="text-xs text-slate-500">Modifiez une note directement dans le tableau pour recalculer la moyenne pondérée, le rang et la mention en temps réel</p>
+        <h1 class="text-xl font-bold text-slate-900">Gestion Pédagogique, Emplois du Temps Multi-Classes & Notes</h1>
+        <p class="text-xs text-slate-500">Planification élaborée par le Responsable Pédagogique / Censeur • Consultation par classe, enseignant ou salle</p>
+      </div>
+      ${canEditTimetable ? `
+        <button onclick="openScheduleModal()" class="bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i> + Planifier un créneau de cours
+        </button>
+      ` : ''}
+    </div>
+
+    <!-- PLANIFICATEUR MULTI-CLASSES / ENSEIGNANTS / SALLES -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-2xs">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="font-bold text-slate-900 text-sm">Emplois du Temps Dynamiques (Toutes Classes & Filières Pro)</h2>
+          <p class="text-[11px] text-slate-500">Sélectionnez une vue (par classe, par enseignant ou par salle) avec contrôle anti-conflits intégré</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="inline-flex rounded-lg bg-slate-100 p-1">
+            <button onclick="setTimetableMode('CLASSE')" class="px-2.5 py-1 rounded-md font-semibold ${state.timetableMode === 'CLASSE' ? 'bg-emerald-800 text-white' : 'text-slate-600'}">Par Classe</button>
+            <button onclick="setTimetableMode('ENSEIGNANT')" class="px-2.5 py-1 rounded-md font-semibold ${state.timetableMode === 'ENSEIGNANT' ? 'bg-emerald-800 text-white' : 'text-slate-600'}">Par Enseignant</button>
+            <button onclick="setTimetableMode('SALLE')" class="px-2.5 py-1 rounded-md font-semibold ${state.timetableMode === 'SALLE' ? 'bg-emerald-800 text-white' : 'text-slate-600'}">Par Salle / Atelier</button>
+          </div>
+          <select onchange="selectTimetableKey(this.value)" class="border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-slate-800 bg-white">
+            ${options.map(opt => `<option value="${opt}" ${opt === state.selectedTimetableKey ? 'selected' : ''}>${opt}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+        ${jours.map(jour => {
+          const daySlots = displayedSlots.filter(s => s.jour === jour);
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5 min-h-[170px]">
+              <div class="font-bold text-emerald-900 border-b border-slate-200 pb-1 flex items-center justify-between">
+                <span>${jour}</span>
+                <span class="text-[10px] text-slate-400">${daySlots.length} séance(s)</span>
+              </div>
+              ${daySlots.length === 0 ? `<div class="text-[11px] text-slate-400 italic pt-2">Aucun cours programmé</div>` : daySlots.map(slot => `
+                <div class="bg-white border border-slate-200 rounded-lg p-2.5 shadow-2xs space-y-1">
+                  <div class="text-[11px] font-bold text-amber-700">${slot.horaire}</div>
+                  <div class="font-bold text-slate-900">${slot.matiere}</div>
+                  <div class="text-[11px] text-slate-600">
+                    ${state.timetableMode !== 'CLASSE' ? `<div>Classe : <strong>${slot.classe}</strong></div>` : ''}
+                    ${state.timetableMode !== 'ENSEIGNANT' ? `<div>Prof : ${slot.enseignant}</div>` : ''}
+                    ${state.timetableMode !== 'SALLE' ? `<div>Lieu : <span class="font-semibold text-emerald-800">${slot.salle}</span></div>` : ''}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }).join("")}
       </div>
     </div>
 
+    <!-- GRILLE DE SAISIE DES NOTES -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
         <h2 class="font-bold text-slate-900 text-sm">Grille de saisie interactive des évaluations (1er Trimestre)</h2>
@@ -699,21 +797,71 @@ function renderPedagogie() {
         </table>
       </div>
     </div>
+  `;
+}
 
-    <!-- EMPLOI DU TEMPS HEBDOMADAIRE -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-5">
-      <h2 class="font-bold text-slate-900 text-sm mb-3">Emploi du temps type — Terminale D (Campus Cocody)</h2>
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
-        ${[
-          { jour: "Lundi", cours: ["08h-10h : Mathématiques (Salle B4)", "10h-12h : Physique-Chimie (Labo 1)", "15h-17h : Philosophie"] },
-          { jour: "Mardi", cours: ["08h-10h : SVT (Labo 2)", "10h-12h : Français", "15h-17h : Anglais"] },
-          { jour: "Mercredi", cours: ["08h-11h : Devoir Surveillé Hebdo", "11h-12h : Éducation Physique (EPS)"] },
-          { jour: "Jeudi", cours: ["08h-10h : Mathématiques", "10h-12h : Histoire-Géographie", "15h-17h : Travaux Dirigés PC"] },
-          { jour: "Vendredi", cours: ["08h-10h : SVT", "10h-12h : Français", "15h-16h : Vie de classe"] }
-        ].map(j => `
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-            <div class="font-bold text-emerald-900 border-b border-slate-200 pb-1">${j.jour}</div>
-            ${j.cours.map(c => `<div class="text-slate-700 leading-snug">• ${c}</div>`).join("")}
+// ==================== VUE SPÉCIFIQUE : PORTAIL ENSEIGNANT / FORMATEUR ====================
+function renderEspaceEnseignant() {
+  const teachers = [...new Set(state.schedules.map(s => s.enseignant))];
+  const currentTeacher = teachers.includes(state.selectedTimetableKey) ? state.selectedTimetableKey : teachers[0];
+  const mySlots = state.schedules.filter(s => s.enseignant === currentTeacher);
+
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="text-xs font-bold uppercase text-emerald-700">Portail Enseignant & Formateur (Web & Mobile)</span>
+        <h1 class="text-xl font-bold text-slate-900">Mon Emploi du Temps & Cahier de Texte</h1>
+        <p class="text-xs text-slate-500">Accès direct à vos créneaux, pointage des présences élèves et validation de vos heures de cours</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="text-slate-600 font-medium">Enseignant connecté :</span>
+        <select onchange="selectTimetableKey(this.value)" class="border border-slate-300 rounded-lg px-3 py-1.5 font-bold bg-white text-emerald-950">
+          ${teachers.map(t => `<option value="${t}" ${t === currentTeacher ? 'selected' : ''}>${t}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200">
+        <span class="text-slate-500 font-medium">SÉANCES HEBDOMADAIRES</span>
+        <div class="text-2xl font-extrabold text-slate-900 mt-1">${mySlots.length} cours programmés</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200">
+        <span class="text-slate-500 font-medium">ÉTABLISSEMENTS D'INTERVENTION</span>
+        <div class="text-lg font-extrabold text-emerald-800 mt-1">${[...new Set(mySlots.map(s => s.campus))].join(" & ")}</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200">
+        <span class="text-slate-500 font-medium">SYNCHRONISATION RH</span>
+        <div class="text-sm font-bold text-sky-800 mt-1.5">Heures validées transmises automatiquement à la paie</div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="font-bold text-slate-900 text-sm">Planning personnel de ${currentTeacher}</h2>
+        <button onclick="window.print()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-semibold">Imprimer mon planning</button>
+      </div>
+      <div class="divide-y divide-slate-100">
+        ${mySlots.map(slot => `
+          <div class="p-4 flex flex-wrap items-center justify-between gap-4 text-xs hover:bg-slate-50">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-emerald-900 text-white font-bold">${slot.jour}</span>
+                <span class="font-bold text-amber-700">${slot.horaire}</span>
+                <span class="text-slate-400">•</span>
+                <span class="font-semibold text-slate-700">${CAMPUS_NAMES[slot.campus]}</span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-900">${slot.matiere} — <span class="text-emerald-800">${slot.classe}</span></div>
+              <div class="text-slate-500">Salle / Atelier : <strong>${slot.salle}</strong> ${slot.cahierTexte ? `• Cahier de texte : <em>« ${slot.cahierTexte} »</em>` : ''}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleAppel(${slot.id})" class="px-3 py-1.5 rounded-lg font-semibold ${slot.appelFait ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-500 text-emerald-950'}">
+                ${slot.appelFait ? '✓ Appel effectué' : 'Faire l’appel'}
+              </button>
+              <button onclick="openCahierTexteModal(${slot.id})" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">
+                Cahier de texte
+              </button>
+            </div>
           </div>
         `).join("")}
       </div>
@@ -849,9 +997,9 @@ function renderArchitecture() {
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
         ${[
           { table: "etablissements", fields: ["id_etablissement (PK)", "code_site (COCODY, YOP...)", "nom_officiel", "ville", "devise (XOF)", "statut_actif"] },
-          { table: "utilisateurs_rbac", fields: ["id_user (PK)", "id_etablissement (FK nullable)", "role (FONDATEUR, COMPTABLE...)", "email_login", "hash_password", "journal_audit_json"] },
+          { table: "utilisateurs_rbac", fields: ["id_user (PK)", "id_etablissement (FK nullable)", "role (FONDATEUR, ENSEIGNANT...)", "email_login", "hash_password", "journal_audit_json"] },
           { table: "apprenants", fields: ["id_apprenant (PK)", "matricule_unique (SGSP-...)", "id_etablissement (FK)", "nom_complet", "date_naissance", "tuteur_telephone", "dossier_url"] },
-          { table: "inscriptions", fields: ["id_inscription (PK)", "id_apprenant (FK)", "id_classe_ou_session (FK)", "annee_academique", "montant_du", "montant_paye"] },
+          { table: "emplois_du_temps", fields: ["id_creneau (PK)", "id_etablissement (FK)", "id_classe (FK)", "id_enseignant (FK)", "id_salle (FK)", "jour_semaine", "plage_horaire", "cahier_texte"] },
           { table: "paiements_recus", fields: ["id_paiement (PK)", "numero_recu_unique", "id_inscription (FK)", "montant_fcfa", "canal (WAVE, OM, MTN, CASH)", "reference_operateur", "horodatage"] },
           { table: "evaluations_notes", fields: ["id_note (PK)", "id_apprenant (FK)", "id_matiere (FK)", "trimestre", "note_sur_20", "coefficient", "valide_conseil"] }
         ].map(t => `
@@ -872,7 +1020,7 @@ function renderArchitecture() {
 
 // ==================== VUE 9 : PORTAIL PARENT / APPRENANT ====================
 function renderPortailParent() {
-  const s = state.students[0]; // Exemple connecté : Parent de KOUASSI Aya Mariam
+  const s = state.students[0];
   const moy = calcMoyenne(s.notes);
   return `
     <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
@@ -918,6 +1066,135 @@ function closeModal() {
   const overlay = document.getElementById("modalOverlay");
   overlay.classList.add("hidden");
   overlay.classList.remove("flex");
+}
+
+function openScheduleModal() {
+  const classes = [...new Set(state.students.map(s => s.classe))];
+  const teachers = [...new Set(state.schedules.map(s => s.enseignant))];
+  showModal(`
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+      <h2 class="font-bold text-lg text-slate-900">Planifier un Créneau d'Emploi du Temps</h2>
+      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+    </div>
+    <form onsubmit="submitSchedule(event)" class="space-y-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Établissement *</label>
+          <select name="campus" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <option value="COCODY">Lycée & Collège Cocody</option>
+            <option value="YOPOUGON">Institut Pro Yopougon</option>
+            <option value="YAMOUSSOUKRO">Annexe Yamoussoukro</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Classe / Filière *</label>
+          <select name="classe" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            ${classes.map(c => `<option value="${c}">${c}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Jour de la semaine *</label>
+          <select name="jour" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Plage horaire *</label>
+          <select name="horaire" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <option>08h00 - 10h00</option>
+            <option>10h15 - 12h15</option>
+            <option>14h00 - 16h00</option>
+            <option>16h00 - 18h00</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Matière / Module *</label>
+          <input name="matiere" required placeholder="Ex: Mathématiques ou TP Réseaux" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Enseignant / Formateur *</label>
+          <select name="enseignant" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            ${teachers.map(t => `<option value="${t}">${t}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="font-semibold text-slate-700 block mb-1">Salle de classe ou Atelier *</label>
+        <input name="salle" required placeholder="Ex: Salle B4 ou Labo Informatique" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 font-semibold">Annuler</button>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-800 text-white font-semibold">Vérifier conflits & Publier</button>
+      </div>
+    </form>
+  `);
+}
+
+function submitSchedule(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const jour = fd.get("jour");
+  const horaire = fd.get("horaire");
+  const enseignant = fd.get("enseignant");
+  const salle = fd.get("salle");
+  const classe = fd.get("classe");
+
+  // Détection automatique de conflit enseignant ou salle
+  const conflict = state.schedules.find(s => s.jour === jour && s.horaire === horaire && (s.enseignant === enseignant || s.salle.toLowerCase() === salle.toLowerCase()));
+  if (conflict) {
+    alert(`⚠️ Conflit détecté par SGSP : ${conflict.enseignant} ou la salle ${conflict.salle} est déjà occupé(e) le ${jour} sur le créneau ${horaire} (${conflict.classe}).`);
+    return;
+  }
+
+  state.schedules.push({
+    id: Date.now(),
+    campus: fd.get("campus"),
+    classe,
+    jour,
+    horaire,
+    matiere: fd.get("matiere"),
+    enseignant,
+    salle,
+    appelFait: false,
+    cahierTexte: ""
+  });
+  state.timetableMode = "CLASSE";
+  state.selectedTimetableKey = classe;
+  closeModal();
+  renderAll();
+}
+
+function openCahierTexteModal(slotId) {
+  const slot = state.schedules.find(s => s.id === slotId);
+  showModal(`
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+      <h2 class="font-bold text-base text-slate-900">Cahier de Texte — ${slot.matiere} (${slot.classe})</h2>
+      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+    </div>
+    <form onsubmit="saveCahierTexte(event, ${slot.id})" class="space-y-3 text-xs">
+      <div>
+        <label class="font-semibold text-slate-700 block mb-1">Notions abordées et travail à faire *</label>
+        <textarea name="contenu" rows="3" required class="w-full border border-slate-300 rounded-lg p-2.5">${slot.cahierTexte || ''}</textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-lg border border-slate-300">Annuler</button>
+        <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-800 text-white font-semibold">Enregistrer</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveCahierTexte(e, slotId) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const slot = state.schedules.find(s => s.id === slotId);
+  if (slot) slot.cahierTexte = fd.get("contenu");
+  closeModal();
+  renderAll();
 }
 
 function openInscriptionModal() {
@@ -1193,6 +1470,24 @@ function openBulletinModal(studentId) {
 }
 
 // ==================== ACTIONS INTERACTIVES ====================
+function setTimetableMode(mode) {
+  state.timetableMode = mode;
+  renderAll();
+}
+
+function selectTimetableKey(val) {
+  state.selectedTimetableKey = val;
+  renderAll();
+}
+
+function toggleAppel(slotId) {
+  const slot = state.schedules.find(s => s.id === slotId);
+  if (slot) {
+    slot.appelFait = !slot.appelFait;
+    renderAll();
+  }
+}
+
 function updateGrade(studentId, subject, val) {
   const s = state.students.find(x => x.id === studentId);
   const num = Math.max(0, Math.min(20, parseFloat(val) || 0));
@@ -1249,6 +1544,7 @@ function renderAll() {
     case "apprenants": main.innerHTML = renderApprenants(); break;
     case "finances": main.innerHTML = renderFinances(); break;
     case "pedagogie": main.innerHTML = renderPedagogie(); break;
+    case "espace_enseignant": main.innerHTML = renderEspaceEnseignant(); break;
     case "formation_pro": main.innerHTML = renderFormationPro(); break;
     case "rh": main.innerHTML = renderRH(); break;
     case "logistique": main.innerHTML = renderLogistique(); break;
@@ -1258,13 +1554,11 @@ function renderAll() {
   lucide.createIcons();
 }
 
-// Event listeners
 document.getElementById("roleSwitcher").addEventListener("change", (e) => { state.role = e.target.value; renderAll(); });
 document.getElementById("campusFilter").addEventListener("change", (e) => { state.campus = e.target.value; renderAll(); });
 document.getElementById("yearFilter").addEventListener("change", (e) => { state.year = e.target.value; renderAll(); });
 document.getElementById("globalSearch").addEventListener("input", (e) => { state.search = e.target.value; renderAll(); });
 
-// Initial render
 renderAll();
 </script>
 </body>
