@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGSP Cloud — Système Intégré de Gestion Scolaire & Professionnelle (Côte d'Ivoire)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+      .print-modal { position: static !important; box-shadow: none !important; border: none !important; width: 100% !important; max-width: 100% !important; }
+    }
+    .tab-btn.active {
+      background-color: #064e3b;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+<div id="app" class="min-h-screen flex flex-col">
+  <!-- TOP HEADER -->
+  <header class="bg-emerald-950 text-white sticky top-0 z-30 shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-emerald-950 font-extrabold flex items-center justify-center text-lg shadow">
+          SG
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-lg tracking-tight">SGSP Cloud</span>
+            <span class="text-[11px] bg-emerald-800 text-emerald-200 px-2 py-0.5 rounded-full font-medium">SaaS Multi-Sites • CI</span>
+          </div>
+          <p class="text-xs text-emerald-300">Système Intégré de Gestion Scolaire et Professionnelle</p>
+        </div>
+      </div>
+
+      <!-- FILTERS & ROLE SWITCHER -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="relative">
+          <input id="globalSearch" type="text" placeholder="Rechercher matricule, élève, reçu..."
+            class="bg-emerald-900/90 border border-emerald-700 text-white placeholder-emerald-300 rounded-lg pl-8 pr-3 py-1.5 w-56 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <i data-lucide="search" class="w-3.5 h-3.5 text-emerald-300 absolute left-2.5 top-2"></i>
+        </div>
+
+        <select id="campusFilter" class="bg-emerald-900 border border-emerald-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none">
+          <option value="ALL">Tous les établissements (3)</option>
+          <option value="COCODY">Lycée & Collège Cocody</option>
+          <option value="YOPOUGON">Institut Pro Yopougon</option>
+          <option value="YAMOUSSOUKRO">Annexe Yamoussoukro</option>
+        </select>
+
+        <select id="yearFilter" class="bg-emerald-900 border border-emerald-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none">
+          <option value="2025-2026">Année 2025-2026</option>
+          <option value="2024-2025">Année 2024-2025</option>
+        </select>
+
+        <div class="flex items-center gap-1.5 bg-amber-500/20 border border-amber-400/40 rounded-lg px-2.5 py-1">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-300"></i>
+          <select id="roleSwitcher" class="bg-transparent text-amber-200 font-semibold focus:outline-none cursor-pointer">
+            <option value="FONDATEUR" class="text-slate-900">Profil : Fondateur / DG</option>
+            <option value="DIRECTEUR" class="text-slate-900">Profil : Directeur d'Établissement</option>
+            <option value="COMPTABLE" class="text-slate-900">Profil : Comptable / Caissier</option>
+            <option value="PEDAGOGUE" class="text-slate-900">Profil : Responsable Pédagogique</option>
+            <option value="RH" class="text-slate-900">Profil : Responsable RH</option>
+            <option value="PARENT" class="text-slate-900">Profil : Portail Parent / Apprenant</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="bg-emerald-900/70 border-t border-emerald-800/80 overflow-x-auto">
+      <div id="navTabs" class="max-w-7xl mx-auto px-4 py-1.5 flex items-center gap-1.5 text-xs font-medium whitespace-nowrap"></div>
+    </nav>
+  </header>
+
+  <!-- RBAC BANNER -->
+  <div id="rbacBanner" class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-700"></i>
+        <span id="rbacDescription">Vue consolidée Fondateur : accès complet aux finances, effectifs, pédagogie et audit des 3 campus.</span>
+      </div>
+      <span class="text-[11px] text-amber-700 font-medium">Conformité Loi n° 2013-450 (Protection des données CI) • Sauvegarde Cloud active</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main id="mainContent" class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6"></main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span>SGSP Cloud v1.0 — Système Intégré de Gestion Scolaire & Professionnelle (Côte d'Ivoire)</span>
+      <span>Devise : Franc CFA (FCFA / XOF) • Paiements : Wave, Orange Money, MTN MoMo, Moov Money, Espèces, Virement</span>
+    </div>
+  </footer>
+</div>
+
+<!-- MODAL CONTAINER -->
+<div id="modalOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div id="modalBox" class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative print-modal"></div>
+</div>
+
+<script>
+// ==================== DONNÉES INITIALES (CÔTE D'IVOIRE) ====================
+const CAMPUS_NAMES = {
+  COCODY: "Lycée & Collège Cocody (Abidjan)",
+  YOPOUGON: "Institut Professionnel Yopougon",
+  YAMOUSSOUKRO: "Annexe Scolaire Yamoussoukro"
+};
+
+let state = {
+  activeTab: "dashboard",
+  role: "FONDATEUR",
+  campus: "ALL",
+  year: "2025-2026",
+  search: "",
+  students: [
+    { id: 1, matricule: "SGSP-2026-0001", nom: "KOUASSI Aya Mariam", genre: "F", naissance: "2009-04-12", campus: "COCODY", cycle: "Secondaire", classe: "Terminale D", parent: "M. KOUASSI Koffi", tel: "+225 07 08 45 12 30", scolariteTotal: 450000, scolaritePayee: 450000, absences: 1, notes: { maths: 15.5, pc: 14.0, svt: 16.0, fr: 13.5 }, statut: "Soldé" },
+    { id: 2, matricule: "SGSP-2026-0002", nom: "TRAORÉ Mamadou", genre: "M", naissance: "2006-09-23", campus: "YOPOUGON", cycle: "Formation Pro", classe: "BT Électrotechnique", parent: "Mme TRAORÉ Fatoumata", tel: "+225 05 44 19 88 10", scolariteTotal: 380000, scolaritePayee: 250000, absences: 3, notes: { maths: 13.0, pc: 15.0, svt: 12.5, fr: 11.5 }, statut: "Partiel" },
+    { id: 3, matricule: "SGSP-2026-0003", nom: "N'GUESSAN Yao Boris", genre: "M", naissance: "2011-02-18", campus: "YAMOUSSOUKRO", cycle: "Secondaire", classe: "3ème A", parent: "M. N'GUESSAN Bernard", tel: "+225 01 02 77 65 40", scolariteTotal: 320000, scolaritePayee: 160000, absences: 0, notes: { maths: 16.5, pc: 15.5, svt: 14.5, fr: 15.0 }, statut: "Partiel" },
+    { id: 4, matricule: "SGSP-2026-0004", nom: "BAMBA Salimata", genre: "F", naissance: "2005-11-05", campus: "YOPOUGON", cycle: "Formation Pro", classe: "CQP Comptabilité & Gestion", parent: "M. BAMBA Ibrahim", tel: "+225 07 59 31 04 22", scolariteTotal: 350000, scolaritePayee: 350000, absences: 0, notes: { maths: 14.5, pc: 13.0, svt: 14.0, fr: 16.0 }, statut: "Soldé" },
+    { id: 5, matricule: "SGSP-2026-0005", nom: "DIALLO Oumar", genre: "M", naissance: "2015-07-30", campus: "COCODY", cycle: "Primaire", classe: "CM2 B", parent: "Dr DIALLO Seydou", tel: "+225 07 09 11 22 33", scolariteTotal: 280000, scolaritePayee: 140000, absences: 2, notes: { maths: 17.0, pc: 16.0, svt: 15.5, fr: 16.5 }, statut: "En retard" },
+    { id: 6, matricule: "SGSP-2026-0006", nom: "KONAN Akissi Grâce", genre: "F", naissance: "2008-01-14", campus: "YAMOUSSOUKRO", cycle: "Secondaire", classe: "1ère A2", parent: "Mme KONAN Amoin", tel: "+225 05 06 90 12 45", scolariteTotal: 390000, scolaritePayee: 390000, absences: 1, notes: { maths: 12.0, pc: 11.5, svt: 13.5, fr: 17.0 }, statut: "Soldé" }
+  ],
+  payments: [
+    { recu: "REC-2026-0841", date: "2026-12-10", matricule: "SGSP-2026-0001", eleve: "KOUASSI Aya Mariam", campus: "COCODY", montant: 150000, mode: "Wave", ref: "WV-9843210", motif: "3ème tranche scolarité" },
+    { recu: "REC-2026-0842", date: "2026-12-12", matricule: "SGSP-2026-0002", eleve: "TRAORÉ Mamadou", campus: "YOPOUGON", montant: 100000, mode: "Orange Money", ref: "OM-7741298", motif: "2ème tranche BT" },
+    { recu: "REC-2026-0843", date: "2026-12-14", matricule: "SGSP-2026-0004", eleve: "BAMBA Salimata", campus: "YOPOUGON", montant: 175000, mode: "MTN MoMo", ref: "MTN-552019", motif: "Solde formation CQP" },
+    { recu: "REC-2026-0844", date: "2026-12-15", matricule: "SGSP-2026-0003", eleve: "N'GUESSAN Yao Boris", campus: "YAMOUSSOUKRO", montant: 80000, mode: "Espèces", ref: "CAISSE-YAM-12", motif: "2ème tranche collège" }
+  ],
+  expenses: [
+    { id: "DEP-01", date: "2026-12-05", campus: "COCODY", categorie: "Électricité & Eau (CIE/SODECI)", fournisseur: "CIE Côte d'Ivoire", montant: 485000, statut: "Payé" },
+    { id: "DEP-02", date: "2026-12-08", campus: "YOPOUGON", categorie: "Matériel atelier électrotechnique", fournisseur: "Sorepco CI", montant: 720000, statut: "Payé" },
+    { id: "DEP-03", date: "2026-12-11", campus: "YAMOUSSOUKRO", categorie: "Fournitures de bureau & examens", fournisseur: "Librairie de France", montant: 215000, statut: "En attente" }
+  ],
+  staff: [
+    { id: "RH-01", nom: "M. KOUAMÉ Jean-Baptiste", role: "Enseignant Mathématiques", campus: "COCODY", contrat: "CDI", heuresPrevues: 72, heuresFaites: 70, tauxHoraire: 6500, presence: "98%" },
+    { id: "RH-02", nom: "Mme TOURÉ Mariame", role: "Formatrice Comptabilité", campus: "YOPOUGON", contrat: "Vacataire", heuresPrevues: 48, heuresFaites: 48, tauxHoraire: 8000, presence: "100%" },
+    { id: "RH-03", nom: "M. GNAORÉ Sylvain", role: "Censeur / Resp. Pédagogique", campus: "YAMOUSSOUKRO", contrat: "CDI", heuresPrevues: 160, heuresFaites: 160, tauxHoraire: 3500, presence: "99%" },
+    { id: "RH-04", nom: "Mlle YAO Edwige", role: "Comptable Principale", campus: "COCODY", contrat: "CDI", heuresPrevues: 160, heuresFaites: 160, tauxHoraire: 3800, presence: "100%" }
+  ],
+  proSessions: [
+    { code: "FP-2026-EL", titre: "BT Électrotechnique & Maintenance", campus: "YOPOUGON", formateur: "Ing. DIABATÉ", inscrits: 42, entreprisePartenaire: "CIE / Ivoire Élec", tauxStage: "86%", statut: "En cours" },
+    { code: "FP-2026-CG", titre: "CQP Comptabilité Informatisée (SAGE)", campus: "YOPOUGON", formateur: "Mme TOURÉ M.", inscrits: 35, entreprisePartenaire: "Cabinet Deloitte CI / PME", tauxStage: "94%", statut: "Examens" },
+    { code: "FP-2026-AG", titre: "Certification Gestion Agro-Industrielle", campus: "YAMOUSSOUKRO", formateur: "Dr KOFFI A.", inscrits: 28, entreprisePartenaire: "Coopératives Bélier", tauxStage: "78%", statut: "En cours" }
+  ],
+  assets: [
+    { code: "MAT-001", designation: "Salle Informatique (30 PC Core i5)", campus: "COCODY", etat: "Opérationnel", derniereMaintenance: "2026-11-15" },
+    { code: "MAT-002", designation: "Bancs d'essais Électrotechniques", campus: "YOPOUGON", etat: "Opérationnel", derniereMaintenance: "2026-12-01" },
+    { code: "MAT-003", designation: "Groupe Électrogène 60 kVA", campus: "YAMOUSSOUKRO", etat: "Révision prévue", derniereMaintenance: "2026-09-20" }
+  ],
+  notifications: [
+    { id: 1, date: "15/12/2026 09:30", canal: "WhatsApp + SMS", cible: "Parents avec arriérés (48)", message: "Rappel SGSP : La 2ème tranche de scolarité est échue. Règlement possible via Wave ou Orange Money." },
+    { id: 2, date: "12/12/2026 14:15", canal: "SMS", cible: "Parents Terminale D (Cocody)", message: "Publication des notes du devoir surveillé n°2 disponible sur votre espace parent." }
+  ]
+};
+
+// ==================== CONFIGURATION RBAC ====================
+const ROLE_CONFIG = {
+  FONDATEUR: {
+    desc: "Vue consolidée Fondateur : accès complet aux finances, effectifs, pédagogie, RH et audit des 3 campus.",
+    tabs: ["dashboard", "apprenants", "finances", "pedagogie", "formation_pro", "rh", "logistique", "architecture"]
+  },
+  DIRECTEUR: {
+    desc: "Vue Directeur d'Établissement : pilotage opérationnel, inscriptions, discipline, notes et recouvrement local.",
+    tabs: ["dashboard", "apprenants", "finances", "pedagogie", "formation_pro", "logistique"]
+  },
+  COMPTABLE: {
+    desc: "Vue Comptabilité & Caisse : encaissements Mobile Money/Espèces, reçus, relances d'impayés et dépenses.",
+    tabs: ["dashboard", "finances", "apprenants"]
+  },
+  PEDAGOGUE: {
+    desc: "Vue Responsable Pédagogique : saisie des notes, calcul des moyennes, bulletins, emplois du temps et sessions Pro.",
+    tabs: ["pedagogie", "formation_pro", "apprenants"]
+  },
+  RH: {
+    desc: "Vue Ressources Humaines : contrats enseignants/formateurs, volumes horaires, présences et masse salariale.",
+    tabs: ["rh", "dashboard"]
+  },
+  PARENT: {
+    desc: "Portail Famille / Apprenant : consultation du dossier scolaire, bulletin trimestriel, absences et paiement Mobile Money.",
+    tabs: ["portail_parent"]
+  }
+};
+
+const TAB_LABELS = {
+  dashboard: { label: "Tableau de bord", icon: "layout-dashboard" },
+  apprenants: { label: "Inscriptions & Dossiers", icon: "users" },
+  finances: { label: "Finances & Mobile Money", icon: "wallet" },
+  pedagogie: { label: "Pédagogie & Bulletins", icon: "book-open" },
+  formation_pro: { label: "Formation Pro & Stages", icon: "briefcase" },
+  rh: { label: "Ressources Humaines", icon: "user-check" },
+  logistique: { label: "Patrimoine & Com'", icon: "building-2" },
+  architecture: { label: "Architecture & BDD", icon: "database" },
+  portail_parent: { label: "Mon Espace Parent / Élève", icon: "graduation-cap" }
+};
+
+// ==================== UTILITAIRES ====================
+const fmtFCFA = (n) => new Intl.NumberFormat("fr-FR").format(Math.round(n)) + " FCFA";
+const calcMoyenne = (notes) => {
+  // Coeffs: Maths 4, PC 3, SVT 2, Français 3 => total 12
+  const sum = notes.maths * 4 + notes.pc * 3 + notes.svt * 2 + notes.fr * 3;
+  return (sum / 12).toFixed(2);
+};
+const getMention = (moy) => {
+  const m = parseFloat(moy);
+  if (m >= 16) return { label: "Très Bien", cls: "bg-emerald-100 text-emerald-800" };
+  if (m >= 14) return { label: "Bien", cls: "bg-teal-100 text-teal-800" };
+  if (m >= 12) return { label: "Assez Bien", cls: "bg-sky-100 text-sky-800" };
+  if (m >= 10) return { label: "Passable", cls: "bg-amber-100 text-amber-800" };
+  return { label: "Insuffisant", cls: "bg-rose-100 text-rose-800" };
+};
+
+function filteredStudents() {
+  return state.students.filter(s => {
+    const matchCampus = state.campus === "ALL" || s.campus === state.campus;
+    const q = state.search.trim().toLowerCase();
+    const matchSearch = !q || s.nom.toLowerCase().includes(q) || s.matricule.toLowerCase().includes(q) || s.classe.toLowerCase().includes(q);
+    return matchCampus && matchSearch;
+  });
+}
+
+function filteredPayments() {
+  return state.payments.filter(p => {
+    const matchCampus = state.campus === "ALL" || p.campus === state.campus;
+    const q = state.search.trim().toLowerCase();
+    const matchSearch = !q || p.eleve.toLowerCase().includes(q) || p.recu.toLowerCase().includes(q) || p.matricule.toLowerCase().includes(q);
+    return matchCampus && matchSearch;
+  });
+}
+
+// ==================== RENDU NAVIGATION ====================
+function renderNav() {
+  const allowed = ROLE_CONFIG[state.role].tabs;
+  if (!allowed.includes(state.activeTab)) state.activeTab = allowed[0];
+  document.getElementById("rbacDescription").textContent = ROLE_CONFIG[state.role].desc;
+
+  const nav = document.getElementById("navTabs");
+  nav.innerHTML = allowed.map(tabKey => {
+    const info = TAB_LABELS[tabKey];
+    const active = state.activeTab === tabKey ? "active" : "text-emerald-100 hover:bg-emerald-800/70";
+    return `<button onclick="switchTab('${tabKey}')" class="tab-btn ${active} px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+      <i data-lucide="${info.icon}" class="w-3.5 h-3.5"></i>
+      <span>${info.label}</span>
+    </button>`;
+  }).join("");
+}
+
+function switchTab(tab) {
+  state.activeTab = tab;
+  renderAll();
+}
+
+// ==================== VUE 1 : TABLEAU DE BORD FONDATEUR ====================
+function renderDashboard() {
+  const list = filteredStudents();
+  // Facteur multiplicatif réaliste pour simuler l'échelle du groupe complet en plus des dossiers détaillés
+  const scaleFactor = state.campus === "ALL" ? 408 : 136;
+  const totalApprenants = list.length * scaleFactor;
+  const totalFacture = list.reduce((a, b) => a + b.scolariteTotal, 0) * scaleFactor;
+  const totalEncaisse = list.reduce((a, b) => a + b.scolaritePayee, 0) * scaleFactor;
+  const impayes = totalFacture - totalEncaisse;
+  const tauxRecouvrement = totalFacture > 0 ? Math.round((totalEncaisse / totalFacture) * 100) : 0;
+
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">Pilotage Consolidé du Groupe (${state.year})</h1>
+        <p class="text-xs text-slate-500">Périmètre affiché : ${state.campus === "ALL" ? "Ensemble des 3 établissements" : CAMPUS_NAMES[state.campus]}</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="openInscriptionModal()" class="bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="user-plus" class="w-4 h-4"></i> + Nouvelle inscription
+        </button>
+        <button onclick="openPaymentModal()" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="smartphone" class="w-4 h-4"></i> Encaisser (Mobile Money / Caisse)
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+          <span>APPRENANTS INSCRITS</span>
+          <span class="p-2 bg-emerald-50 text-emerald-700 rounded-lg"><i data-lucide="users" class="w-4 h-4"></i></span>
+        </div>
+        <div class="text-2xl font-extrabold text-slate-900 mt-2">${new Intl.NumberFormat("fr-FR").format(totalApprenants)}</div>
+        <div class="text-xs text-emerald-700 font-medium mt-1">+8,4% vs année précédente</div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+          <span>RECETTES ENCAISSÉES</span>
+          <span class="p-2 bg-amber-50 text-amber-700 rounded-lg"><i data-lucide="banknote" class="w-4 h-4"></i></span>
+        </div>
+        <div class="text-2xl font-extrabold text-emerald-800 mt-2">${(totalEncaisse / 1000000).toFixed(1)} M FCFA</div>
+        <div class="text-xs text-slate-500 mt-1">Taux de recouvrement : <strong class="text-emerald-700">${tauxRecouvrement}%</strong></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+          <span>RESTE À RECOUVRER (IMPAYÉS)</span>
+          <span class="p-2 bg-rose-50 text-rose-700 rounded-lg"><i data-lucide="alert-circle" class="w-4 h-4"></i></span>
+        </div>
+        <div class="text-2xl font-extrabold text-rose-700 mt-2">${(impayes / 1000000).toFixed(1)} M FCFA</div>
+        <div class="text-xs text-rose-600 mt-1">Relances SMS/WhatsApp automatisées actives</div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+          <span>PERSONNEL & FORMATEURS</span>
+          <span class="p-2 bg-sky-50 text-sky-700 rounded-lg"><i data-lucide="user-check" class="w-4 h-4"></i></span>
+        </div>
+        <div class="text-2xl font-extrabold text-slate-900 mt-2">${state.campus === "ALL" ? "148" : "52"} actifs</div>
+        <div class="text-xs text-slate-500 mt-1">Taux de présence moyen : <strong class="text-slate-800">98,6%</strong></div>
+      </div>
+    </div>
+
+    <!-- GRAPHIQUES & COMPARATIF ÉTABLISSEMENTS -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Évolution Mensuelle des Encaissements -->
+      <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-bold text-slate-900 text-sm">Évolution mensuelle des encaissements (Millions FCFA)</h2>
+            <p class="text-xs text-slate-500">Comparaison prévisions budgétaires vs encaissements réels</p>
+          </div>
+          <span class="text-xs bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">Sept — Déc 2026</span>
+        </div>
+        <div class="grid grid-cols-4 gap-4 items-end h-44 pt-4 px-2 border-b border-slate-100">
+          ${[
+            { mois: "Septembre", reel: 88, prev: 95 },
+            { mois: "Octobre", reel: 64, prev: 65 },
+            { mois: "Novembre", reel: 49, prev: 55 },
+            { mois: "Décembre", reel: 58, prev: 60 }
+          ].map(m => `
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-full flex items-end justify-center gap-1.5 h-32">
+                <div style="height:${m.prev}%" class="w-5 bg-slate-200 rounded-t-md" title="Prévu: ${m.prev}M"></div>
+                <div style="height:${m.reel}%" class="w-5 bg-emerald-700 rounded-t-md" title="Réel: ${m.reel}M"></div>
+              </div>
+              <span class="text-xs font-semibold text-slate-700">${m.mois}</span>
+              <span class="text-[11px] text-emerald-700 font-bold">${m.reel} M</span>
+            </div>
+          `).join("")}
+        </div>
+        <div class="flex items-center gap-4 mt-3 text-xs text-slate-500">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-emerald-700 rounded-xs inline-block"></span> Encaissements réels</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-slate-200 rounded-xs inline-block"></span> Objectif budgétaire</span>
+        </div>
+      </div>
+
+      <!-- Répartition par Canaux Mobile Money -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+        <h2 class="font-bold text-slate-900 text-sm">Répartition des modes de paiement</h2>
+        <div class="space-y-3 text-xs">
+          ${[
+            { label: "Wave Côte d'Ivoire", pct: 42, color: "bg-sky-500" },
+            { label: "Orange Money", pct: 26, color: "bg-orange-500" },
+            { label: "MTN MoMo & Moov", pct: 14, color: "bg-amber-400" },
+            { label: "Espèces (Guichet Caisse)", pct: 12, color: "bg-emerald-700" },
+            { label: "Virement Bancaire / Chèque", pct: 6, color: "bg-slate-600" }
+          ].map(c => `
+            <div>
+              <div class="flex justify-between font-medium mb-1">
+                <span>${c.label}</span>
+                <span class="font-bold">${c.pct}%</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div class="${c.color} h-full rounded-full" style="width:${c.pct}%"></div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFORMANCE PAR ÉTABLISSEMENT -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="font-bold text-slate-900 text-sm">Comparatif des performances par établissement du groupe</h2>
+        <span class="text-xs text-slate-500">Données consolidées en temps réel</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-600 uppercase text-[11px]">
+            <tr>
+              <th class="px-5 py-3">Établissement / Site</th>
+              <th class="px-5 py-3">Cycles actifs</th>
+              <th class="px-5 py-3">Effectif</th>
+              <th class="px-5 py-3">Recettes Encaissées</th>
+              <th class="px-5 py-3">Recouvrement</th>
+              <th class="px-5 py-3">Réussite Examens</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="hover:bg-slate-50">
+              <td class="px-5 py-3.5 font-bold text-slate-900">Lycée & Collège Cocody (Abidjan)</td>
+              <td class="px-5 py-3.5">Primaire, Collège, Lycée Général</td>
+              <td class="px-5 py-3.5 font-semibold">1 120</td>
+              <td class="px-5 py-3.5 text-emerald-700 font-bold">118 400 000 FCFA</td>
+              <td class="px-5 py-3.5"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-semibold">89%</span></td>
+              <td class="px-5 py-3.5 font-semibold">91,4%</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-5 py-3.5 font-bold text-slate-900">Institut Professionnel Yopougon</td>
+              <td class="px-5 py-3.5">BT, CQP, Formation Continue</td>
+              <td class="px-5 py-3.5 font-semibold">780</td>
+              <td class="px-5 py-3.5 text-emerald-700 font-bold">84 200 000 FCFA</td>
+              <td class="px-5 py-3.5"><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold">81%</span></td>
+              <td class="px-5 py-3.5 font-semibold">88,0%</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-5 py-3.5 font-bold text-slate-900">Annexe Scolaire Yamoussoukro</td>
+              <td class="px-5 py-3.5">Secondaire & Agro-Pro</td>
+              <td class="px-5 py-3.5 font-semibold">550</td>
+              <td class="px-5 py-3.5 text-emerald-700 font-bold">56 900 000 FCFA</td>
+              <td class="px-5 py-3.5"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-semibold">85%</span></td>
+              <td class="px-5 py-3.5 font-semibold">89,7%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== VUE 2 : INSCRIPTIONS & DOSSIERS APPRENANTS ====================
+function renderApprenants() {
+  const list = filteredStudents();
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">Gestion des Apprenants & Dossiers Numériques</h1>
+        <p class="text-xs text-slate-500">Attribution automatique de matricule SGSP, suivi financier et édition de certificats officiels</p>
+      </div>
+      <button onclick="openInscriptionModal()" class="bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow-xs">
+        <i data-lucide="user-plus" class="w-4 h-4"></i> + Nouvelle inscription / réinscription
+      </button>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-600 uppercase text-[11px]">
+            <tr>
+              <th class="px-4 py-3">Matricule</th>
+              <th class="px-4 py-3">Nom & Prénoms</th>
+              <th class="px-4 py-3">Établissement / Classe</th>
+              <th class="px-4 py-3">Parent / Tuteur</th>
+              <th class="px-4 py-3">Situation Scolarité</th>
+              <th class="px-4 py-3">Statut</th>
+              <th class="px-4 py-3 text-right">Actions & Documents</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${list.map(s => {
+              const reste = s.scolariteTotal - s.scolaritePayee;
+              const badge = reste === 0
+                ? "bg-emerald-100 text-emerald-800"
+                : s.statut === "En retard" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
+              return `
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-mono font-bold text-emerald-900">${s.matricule}</td>
+                  <td class="px-4 py-3">
+                    <div class="font-bold text-slate-900">${s.nom}</div>
+                    <div class="text-[11px] text-slate-500">Né(e) le ${s.naissance} • Absences : ${s.absences}h</div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="font-semibold text-slate-800">${s.classe}</div>
+                    <div class="text-[11px] text-slate-500">${CAMPUS_NAMES[s.campus]}</div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="font-medium">${s.parent}</div>
+                    <div class="text-[11px] text-slate-500">${s.tel}</div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="font-semibold text-slate-800">${fmtFCFA(s.scolaritePayee)} / ${fmtFCFA(s.scolariteTotal)}</div>
+                    <div class="text-[11px] ${reste > 0 ? 'text-rose-600 font-semibold' : 'text-emerald-700'}">
+                      ${reste > 0 ? 'Reste : ' + fmtFCFA(reste) : 'Compte soldé'}
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="${badge} px-2.5 py-0.5 rounded-full font-semibold text-[11px]">${reste === 0 ? 'Soldé' : s.statut}</span>
+                  </td>
+                  <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                    <button onclick="openCertificatModal(${s.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-md font-medium" title="Éditer le certificat de scolarité">
+                      Certificat
+                    </button>
+                    <button onclick="openBulletinModal(${s.id})" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-md font-medium">
+                      Bulletin
+                    </button>
+                    ${reste > 0 ? `<button onclick="openPaymentModal('${s.matricule}')" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-emerald-950 rounded-md font-semibold">Encaisser</button>` : ''}
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== VUE 3 : FINANCES, MOBILE MONEY & DÉPENSES ====================
+function renderFinances() {
+  const pays = filteredPayments();
+  const totalRecettes = state.students.reduce((a, b) => a + b.scolaritePayee, 0);
+  const totalDepenses = state.expenses.reduce((a, b) => a + b.montant, 0);
+
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">Gestion Financière, Encaissements & Trésorerie</h1>
+        <p class="text-xs text-slate-500">Suivi des frais scolaires, encaissements Mobile Money, reçus numérotés et dépenses fournisseurs</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="exportPaymentsCSV()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i> Exporter Journal (CSV)
+        </button>
+        <button onclick="openPaymentModal()" class="bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Nouvel encaissement
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200">
+        <span class="text-xs text-slate-500 font-medium">ENCAISSEMENTS (ÉCHANTILLON ACTIF)</span>
+        <div class="text-xl font-extrabold text-emerald-700 mt-1">${fmtFCFA(totalRecettes)}</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200">
+        <span class="text-xs text-slate-500 font-medium">DÉPENSES ENREGISTRÉES</span>
+        <div class="text-xl font-extrabold text-rose-700 mt-1">${fmtFCFA(totalDepenses)}</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200">
+        <span class="text-xs text-slate-500 font-medium">SOLDE NET DE CAISSE</span>
+        <div class="text-xl font-extrabold text-slate-900 mt-1">${fmtFCFA(totalRecettes - totalDepenses)}</div>
+      </div>
+    </div>
+
+    <!-- JOURNAL DES ENCAISSEMENTS -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="font-bold text-slate-900 text-sm">Journal des encaissements & Quittances</h2>
+        <span class="text-xs text-emerald-700 font-medium">Cliquez sur « Reçu » pour imprimer la quittance officielle</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-600 uppercase text-[11px]">
+            <tr>
+              <th class="px-4 py-3">N° Reçu</th>
+              <th class="px-4 py-3">Date</th>
+              <th class="px-4 py-3">Apprenant (Matricule)</th>
+              <th class="px-4 py-3">Motif</th>
+              <th class="px-4 py-3">Canal / Référence</th>
+              <th class="px-4 py-3">Montant</th>
+              <th class="px-4 py-3 text-right">Quittance</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${pays.map((p, idx) => `
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3 font-mono font-bold text-slate-900">${p.recu}</td>
+                <td class="px-4 py-3 text-slate-600">${p.date}</td>
+                <td class="px-4 py-3">
+                  <div class="font-bold text-slate-900">${p.eleve}</div>
+                  <div class="text-[11px] text-slate-500">${p.matricule} • ${p.campus}</div>
+                </td>
+                <td class="px-4 py-3">${p.motif}</td>
+                <td class="px-4 py-3">
+                  <span class="px-2 py-0.5 rounded-md font-semibold bg-sky-50 text-sky-800">${p.mode}</span>
+                  <span class="text-[11px] text-slate-400 ml-1">${p.ref}</span>
+                </td>
+                <td class="px-4 py-3 font-bold text-emerald-700">${fmtFCFA(p.montant)}</td>
+                <td class="px-4 py-3 text-right">
+                  <button onclick="openReceiptModal(${idx})" class="px-2.5 py-1 bg-emerald-800 hover:bg-emerald-700 text-white rounded-md font-medium">
+                    Reçu PDF
+                  </button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- IMPAYÉS & RELANCES + DÉPENSES -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <h3 class="font-bold text-slate-900 text-sm">Suivi des impayés & Relances WhatsApp / SMS</h3>
+        <div class="space-y-2.5">
+          ${state.students.filter(s => s.scolariteTotal > s.scolaritePayee).map(s => {
+            const reste = s.scolariteTotal - s.scolaritePayee;
+            return `
+              <div class="p-3 rounded-xl bg-rose-50/60 border border-rose-100 flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-bold text-slate-900">${s.nom} <span class="font-normal text-slate-500">(${s.classe})</span></div>
+                  <div class="text-rose-700 font-semibold">Reste dû : ${fmtFCFA(reste)} • Tél : ${s.tel}</div>
+                </div>
+                <button onclick="sendReminder('${s.nom}', '${s.tel}', ${reste})" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-semibold shrink-0">
+                  Relancer SMS
+                </button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <h3 class="font-bold text-slate-900 text-sm">Registre des dépenses & fournisseurs</h3>
+        <div class="space-y-2.5">
+          ${state.expenses.map(e => `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+              <div>
+                <div class="font-bold text-slate-900">${e.categorie}</div>
+                <div class="text-slate-500">${e.fournisseur} • ${e.campus} (${e.date})</div>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-slate-900">${fmtFCFA(e.montant)}</div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full ${e.statut === 'Payé' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${e.statut}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== VUE 4 : PÉDAGOGIE, NOTES & EMPLOIS DU TEMPS ====================
+function renderPedagogie() {
+  const list = filteredStudents();
+  // Calcul des rangs
+  const ranked = [...list].sort((a, b) => parseFloat(calcMoyenne(b.notes)) - parseFloat(calcMoyenne(a.notes)));
+
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">Gestion Pédagogique, Saisie des Notes & Bulletins</h1>
+        <p class="text-xs text-slate-500">Modifiez une note directement dans le tableau pour recalculer la moyenne pondérée, le rang et la mention en temps réel</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="font-bold text-slate-900 text-sm">Grille de saisie interactive des évaluations (1er Trimestre)</h2>
+        <span class="text-xs text-slate-500">Coefficients : Maths (4) • Phys-Chimie (3) • SVT (2) • Français (3)</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-600 uppercase text-[11px]">
+            <tr>
+              <th class="px-4 py-3">Rang</th>
+              <th class="px-4 py-3">Apprenant</th>
+              <th class="px-4 py-3">Classe</th>
+              <th class="px-4 py-3">Maths (/20)</th>
+              <th class="px-4 py-3">Phys-Chimie (/20)</th>
+              <th class="px-4 py-3">SVT / Tech (/20)</th>
+              <th class="px-4 py-3">Français (/20)</th>
+              <th class="px-4 py-3">Moyenne Gén.</th>
+              <th class="px-4 py-3">Mention</th>
+              <th class="px-4 py-3 text-right">Bulletin</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${ranked.map((s, idx) => {
+              const moy = calcMoyenne(s.notes);
+              const mention = getMention(moy);
+              return `
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-extrabold text-emerald-900">${idx + 1}${idx === 0 ? 'er' : 'ème'}</td>
+                  <td class="px-4 py-3 font-bold text-slate-900">${s.nom}</td>
+                  <td class="px-4 py-3 text-slate-600">${s.classe}</td>
+                  <td class="px-4 py-3"><input type="number" step="0.5" min="0" max="20" value="${s.notes.maths}" onchange="updateGrade(${s.id}, 'maths', this.value)" class="w-16 border border-slate-300 rounded-md px-2 py-1 text-center font-semibold" /></td>
+                  <td class="px-4 py-3"><input type="number" step="0.5" min="0" max="20" value="${s.notes.pc}" onchange="updateGrade(${s.id}, 'pc', this.value)" class="w-16 border border-slate-300 rounded-md px-2 py-1 text-center font-semibold" /></td>
+                  <td class="px-4 py-3"><input type="number" step="0.5" min="0" max="20" value="${s.notes.svt}" onchange="updateGrade(${s.id}, 'svt', this.value)" class="w-16 border border-slate-300 rounded-md px-2 py-1 text-center font-semibold" /></td>
+                  <td class="px-4 py-3"><input type="number" step="0.5" min="0" max="20" value="${s.notes.fr}" onchange="updateGrade(${s.id}, 'fr', this.value)" class="w-16 border border-slate-300 rounded-md px-2 py-1 text-center font-semibold" /></td>
+                  <td class="px-4 py-3 font-extrabold text-sm text-slate-900">${moy} / 20</td>
+                  <td class="px-4 py-3"><span class="${mention.cls} px-2.5 py-0.5 rounded-full font-semibold">${mention.label}</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <button onclick="openBulletinModal(${s.id})" class="px-3 py-1 bg-emerald-800 hover:bg-emerald-700 text-white rounded-md font-medium">
+                      Éditer Bulletin
+                    </button>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EMPLOI DU TEMPS HEBDOMADAIRE -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <h2 class="font-bold text-slate-900 text-sm mb-3">Emploi du temps type — Terminale D (Campus Cocody)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+        ${[
+          { jour: "Lundi", cours: ["08h-10h : Mathématiques (Salle B4)", "10h-12h : Physique-Chimie (Labo 1)", "15h-17h : Philosophie"] },
+          { jour: "Mardi", cours: ["08h-10h : SVT (Labo 2)", "10h-12h : Français", "15h-17h : Anglais"] },
+          { jour: "Mercredi", cours: ["08h-11h : Devoir Surveillé Hebdo", "11h-12h : Éducation Physique (EPS)"] },
+          { jour: "Jeudi", cours: ["08h-10h : Mathématiques", "10h-12h : Histoire-Géographie", "15h-17h : Travaux Dirigés PC"] },
+          { jour: "Vendredi", cours: ["08h-10h : SVT", "10h-12h : Français", "15h-16h : Vie de classe"] }
+        ].map(j => `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="font-bold text-emerald-900 border-b border-slate-200 pb-1">${j.jour}</div>
+            ${j.cours.map(c => `<div class="text-slate-700 leading-snug">• ${c}</div>`).join("")}
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+// ==================== VUE 5 : FORMATION PROFESSIONNELLE & STAGES ====================
+function renderFormationPro() {
+  return `
+    <div>
+      <h1 class="text-xl font-bold text-slate-900">Formation Professionnelle, Conventions Entreprises & Stages</h1>
+      <p class="text-xs text-slate-500">Gestion des parcours qualifiants (BT, CQP, Formation Continue), partenariats entreprises et insertions en stage</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      ${state.proSessions.map(fp => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md">${fp.code}</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">${fp.statut}</span>
+          </div>
+          <h3 class="font-bold text-slate-900 text-sm">${fp.titre}</h3>
+          <div class="text-xs text-slate-600 space-y-1">
+            <div><strong>Site :</strong> ${CAMPUS_NAMES[fp.campus]}</div>
+            <div><strong>Formateur référent :</strong> ${fp.formateur}</div>
+            <div><strong>Entreprises partenaires :</strong> ${fp.entreprisePartenaire}</div>
+            <div><strong>Stagiaires inscrits :</strong> ${fp.inscrits} • <strong>Placés en stage :</strong> <span class="text-emerald-700 font-bold">${fp.tauxStage}</span></div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// ==================== VUE 6 : RESSOURCES HUMAINES ====================
+function renderRH() {
+  return `
+    <div>
+      <h1 class="text-xl font-bold text-slate-900">Ressources Humaines, Contrats & Suivi des Volumes Horaires</h1>
+      <p class="text-xs text-slate-500">Pointage des heures effectuées par les enseignants/formateurs et calcul automatique des vacations</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 text-slate-600 uppercase text-[11px]">
+          <tr>
+            <th class="px-4 py-3">Matricule RH</th>
+            <th class="px-4 py-3">Nom & Prénoms</th>
+            <th class="px-4 py-3">Fonction / Spécialité</th>
+            <th class="px-4 py-3">Campus</th>
+            <th class="px-4 py-3">Contrat</th>
+            <th class="px-4 py-3">Heures (Réalisées / Prévues)</th>
+            <th class="px-4 py-3">Rémunération Période</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          ${state.staff.map(st => `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-mono font-bold">${st.id}</td>
+              <td class="px-4 py-3 font-bold text-slate-900">${st.nom}</td>
+              <td class="px-4 py-3">${st.role}</td>
+              <td class="px-4 py-3">${st.campus}</td>
+              <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 font-semibold">${st.contrat}</span></td>
+              <td class="px-4 py-3 font-semibold">${st.heuresFaites}h / ${st.heuresPrevues}h (${st.presence})</td>
+              <td class="px-4 py-3 font-bold text-emerald-700">${fmtFCFA(st.heuresFaites * st.tauxHoraire)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ==================== VUE 7 : LOGISTIQUE & COMMUNICATION ====================
+function renderLogistique() {
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <h2 class="font-bold text-slate-900 text-base">Inventaire des Infrastructures & Équipements</h2>
+        <div class="space-y-2.5 text-xs">
+          ${state.assets.map(a => `
+            <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div>
+                <div class="font-bold text-slate-900">${a.designation} <span class="font-mono text-slate-400">(${a.code})</span></div>
+                <div class="text-slate-500">${CAMPUS_NAMES[a.campus]} • Dernier entretien : ${a.derniereMaintenance}</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full font-semibold ${a.etat === 'Opérationnel' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${a.etat}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <h2 class="font-bold text-slate-900 text-base">Centre de Communication SMS / WhatsApp</h2>
+        <div class="space-y-2 text-xs">
+          <textarea id="broadcastMsg" rows="2" placeholder="Saisir une annonce administrative ou une alerte aux parents..." class="w-full border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+          <div class="flex justify-between items-center">
+            <select id="broadcastTarget" class="border border-slate-300 rounded-lg px-2.5 py-1.5">
+              <option>Tous les parents du groupe</option>
+              <option>Parents avec impayés</option>
+              <option>Corps enseignant & formateurs</option>
+            </select>
+            <button onclick="sendBroadcast()" class="bg-emerald-800 hover:bg-emerald-700 text-white font-semibold px-4 py-1.5 rounded-lg">
+              Diffuser maintenant
+            </button>
+          </div>
+        </div>
+        <div class="space-y-2 pt-2 border-t border-slate-100 text-xs">
+          ${state.notifications.map(n => `
+            <div class="p-2.5 bg-slate-50 rounded-lg">
+              <div class="flex justify-between text-[11px] text-slate-500 font-semibold">
+                <span>${n.canal} → ${n.cible}</span>
+                <span>${n.date}</span>
+              </div>
+              <p class="text-slate-800 mt-1">${n.message}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== VUE 8 : ARCHITECTURE TECHNIQUE & SCHÉMA BDD ====================
+function renderArchitecture() {
+  return `
+    <div class="space-y-4">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">Architecture SaaS & Schéma de Base de Données (Référence Technique)</h1>
+        <p class="text-xs text-slate-500">Modèle relationnel multi-tenant conçu pour l'équipe de développement (PostgreSQL / API REST / RBAC)</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        ${[
+          { table: "etablissements", fields: ["id_etablissement (PK)", "code_site (COCODY, YOP...)", "nom_officiel", "ville", "devise (XOF)", "statut_actif"] },
+          { table: "utilisateurs_rbac", fields: ["id_user (PK)", "id_etablissement (FK nullable)", "role (FONDATEUR, COMPTABLE...)", "email_login", "hash_password", "journal_audit_json"] },
+          { table: "apprenants", fields: ["id_apprenant (PK)", "matricule_unique (SGSP-...)", "id_etablissement (FK)", "nom_complet", "date_naissance", "tuteur_telephone", "dossier_url"] },
+          { table: "inscriptions", fields: ["id_inscription (PK)", "id_apprenant (FK)", "id_classe_ou_session (FK)", "annee_academique", "montant_du", "montant_paye"] },
+          { table: "paiements_recus", fields: ["id_paiement (PK)", "numero_recu_unique", "id_inscription (FK)", "montant_fcfa", "canal (WAVE, OM, MTN, CASH)", "reference_operateur", "horodatage"] },
+          { table: "evaluations_notes", fields: ["id_note (PK)", "id_apprenant (FK)", "id_matiere (FK)", "trimestre", "note_sur_20", "coefficient", "valide_conseil"] }
+        ].map(t => `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
+            <div class="font-mono font-bold text-emerald-900 bg-emerald-50 px-3 py-1.5 rounded-lg mb-2 flex items-center justify-between">
+              <span>TABLE: ${t.table}</span>
+              <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            </div>
+            <ul class="space-y-1 font-mono text-[11px] text-slate-700">
+              ${t.fields.map(f => `<li>• ${f}</li>`).join("")}
+            </ul>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+// ==================== VUE 9 : PORTAIL PARENT / APPRENANT ====================
+function renderPortailParent() {
+  const s = state.students[0]; // Exemple connecté : Parent de KOUASSI Aya Mariam
+  const moy = calcMoyenne(s.notes);
+  return `
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-semibold text-emerald-700 uppercase">Espace Famille Sécurisé</span>
+          <h1 class="text-xl font-bold text-slate-900">Suivi de : ${s.nom} (${s.matricule})</h1>
+          <p class="text-xs text-slate-500">${CAMPUS_NAMES[s.campus]} • Classe : ${s.classe}</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="openBulletinModal(${s.id})" class="bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">Télécharger Bulletin</button>
+          <button onclick="openCertificatModal(${s.id})" class="bg-slate-100 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-lg">Certificat de Scolarité</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+          <div class="text-emerald-800 font-semibold">Moyenne Trimestrielle</div>
+          <div class="text-2xl font-extrabold text-emerald-950 mt-1">${moy} / 20</div>
+        </div>
+        <div class="p-4 rounded-xl bg-sky-50 border border-sky-100">
+          <div class="text-sky-800 font-semibold">Assiduité & Ponctualité</div>
+          <div class="text-2xl font-extrabold text-sky-950 mt-1">${s.absences} heure(s) d'absence</div>
+        </div>
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-100">
+          <div class="text-amber-800 font-semibold">Situation Financière</div>
+          <div class="text-2xl font-extrabold text-amber-950 mt-1">${fmtFCFA(s.scolaritePayee)} / ${fmtFCFA(s.scolariteTotal)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== MODALES INTERACTIVES & IMPRESSION ====================
+function showModal(html) {
+  const overlay = document.getElementById("modalOverlay");
+  document.getElementById("modalBox").innerHTML = html;
+  overlay.classList.remove("hidden");
+  overlay.classList.add("flex");
+  lucide.createIcons();
+}
+
+function closeModal() {
+  const overlay = document.getElementById("modalOverlay");
+  overlay.classList.add("hidden");
+  overlay.classList.remove("flex");
+}
+
+function openInscriptionModal() {
+  const nextNum = String(state.students.length + 1).padStart(4, "0");
+  const autoMat = `SGSP-2026-${nextNum}`;
+  showModal(`
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+      <h2 class="font-bold text-lg text-slate-900">Nouvelle Inscription / Réinscription</h2>
+      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+    </div>
+    <form onsubmit="submitInscription(event)" class="space-y-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Matricule attribué automatiquement</label>
+          <input name="matricule" value="${autoMat}" readonly class="w-full bg-slate-100 font-mono font-bold border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Établissement d'affectation</label>
+          <select name="campus" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <option value="COCODY">Lycée & Collège Cocody</option>
+            <option value="YOPOUGON">Institut Pro Yopougon</option>
+            <option value="YAMOUSSOUKRO">Annexe Yamoussoukro</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Nom & Prénoms de l'apprenant *</label>
+          <input name="nom" required placeholder="Ex: KOUADIO Serge Alain" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Date de naissance *</label>
+          <input name="naissance" type="date" value="2010-05-15" required class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Classe ou Filière Pro *</label>
+          <input name="classe" required placeholder="Ex: Seconde C ou BT Informatique" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Frais de scolarité annuels (FCFA) *</label>
+          <input name="scolariteTotal" type="number" value="350000" required class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Nom du Parent / Tuteur *</label>
+          <input name="parent" required placeholder="Ex: M. KOUADIO Pascal" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Téléphone WhatsApp / SMS *</label>
+          <input name="tel" required placeholder="+225 07 XX XX XX XX" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 font-semibold">Annuler</button>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-800 text-white font-semibold">Valider l'inscription</button>
+      </div>
+    </form>
+  `);
+}
+
+function submitInscription(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  state.students.unshift({
+    id: Date.now(),
+    matricule: fd.get("matricule"),
+    nom: fd.get("nom"),
+    genre: "M",
+    naissance: fd.get("naissance"),
+    campus: fd.get("campus"),
+    cycle: "Secondaire / Pro",
+    classe: fd.get("classe"),
+    parent: fd.get("parent"),
+    tel: fd.get("tel"),
+    scolariteTotal: Number(fd.get("scolariteTotal")),
+    scolaritePayee: 0,
+    absences: 0,
+    notes: { maths: 12.0, pc: 12.0, svt: 12.0, fr: 12.0 },
+    statut: "Partiel"
+  });
+  closeModal();
+  state.activeTab = "apprenants";
+  renderAll();
+}
+
+function openPaymentModal(preselectedMatricule = "") {
+  showModal(`
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+      <h2 class="font-bold text-lg text-slate-900">Enregistrer un Encaissement Scolaire</h2>
+      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+    </div>
+    <form onsubmit="submitPayment(event)" class="space-y-3 text-xs">
+      <div>
+        <label class="font-semibold text-slate-700 block mb-1">Apprenant concerné *</label>
+        <select name="matricule" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+          ${state.students.map(s => `<option value="${s.matricule}" ${s.matricule === preselectedMatricule ? 'selected' : ''}>${s.matricule} — ${s.nom} (Reste : ${fmtFCFA(s.scolariteTotal - s.scolaritePayee)})</option>`).join("")}
+        </select>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Montant encaissé (FCFA) *</label>
+          <input name="montant" type="number" min="5000" step="500" value="100000" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Canal de paiement *</label>
+          <select name="mode" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <option value="Wave">Wave Côte d'Ivoire</option>
+            <option value="Orange Money">Orange Money</option>
+            <option value="MTN MoMo">MTN MoMo</option>
+            <option value="Moov Money">Moov Money</option>
+            <option value="Espèces">Espèces (Caisse)</option>
+            <option value="Virement">Virement Bancaire</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Référence transaction / bordereau</label>
+          <input name="ref" value="TXN-${Math.floor(100000 + Math.random() * 900000)}" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Libellé / Tranche</label>
+          <input name="motif" value="Versement frais de scolarité" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 font-semibold">Annuler</button>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-800 text-white font-semibold">Valider & Générer le Reçu</button>
+      </div>
+    </form>
+  `);
+}
+
+function submitPayment(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const mat = fd.get("matricule");
+  const montant = Number(fd.get("montant"));
+  const st = state.students.find(x => x.matricule === mat);
+  if (st) {
+    st.scolaritePayee += montant;
+    if (st.scolaritePayee >= st.scolariteTotal) st.statut = "Soldé";
+  }
+  const newRecu = {
+    recu: `REC-2026-0${845 + state.payments.length}`,
+    date: new Date().toISOString().slice(0, 10),
+    matricule: mat,
+    eleve: st ? st.nom : mat,
+    campus: st ? st.campus : "COCODY",
+    montant,
+    mode: fd.get("mode"),
+    ref: fd.get("ref"),
+    motif: fd.get("motif")
+  };
+  state.payments.unshift(newRecu);
+  openReceiptModal(0);
+  renderAll();
+}
+
+function openReceiptModal(index) {
+  const p = state.payments[index];
+  showModal(`
+    <div class="border-2 border-emerald-900 rounded-xl p-6 space-y-4">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+        <div>
+          <div class="text-xs font-bold text-emerald-800 uppercase">République de Côte d'Ivoire • Groupe SGSP</div>
+          <h2 class="text-lg font-extrabold text-slate-900">QUITTANCE DE PAIEMENT OFFICIELLE</h2>
+          <p class="text-xs text-slate-500">${CAMPUS_NAMES[p.campus]}</p>
+        </div>
+        <div class="text-right">
+          <div class="font-mono font-bold text-sm text-emerald-900">${p.recu}</div>
+          <div class="text-xs text-slate-500">Date : ${p.date}</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-xl">
+        <div><span class="text-slate-500">Apprenant :</span> <strong class="block text-slate-900">${p.eleve}</strong></div>
+        <div><span class="text-slate-500">Matricule :</span> <strong class="block font-mono text-slate-900">${p.matricule}</strong></div>
+        <div><span class="text-slate-500">Mode de règlement :</span> <strong class="block text-slate-900">${p.mode} (${p.ref})</strong></div>
+        <div><span class="text-slate-500">Motif :</span> <strong class="block text-slate-900">${p.motif}</strong></div>
+      </div>
+      <div class="flex items-center justify-between bg-emerald-900 text-white p-4 rounded-xl">
+        <span class="text-xs uppercase font-semibold">Montant total encaissé</span>
+        <span class="text-xl font-extrabold">${fmtFCFA(p.montant)}</span>
+      </div>
+      <div class="flex justify-between items-center text-[11px] text-slate-500 pt-2">
+        <span>Cachet numérique certifié SGSP Cloud • Document infalsifiable</span>
+        <div class="space-x-2 no-print">
+          <button onclick="window.print()" class="px-3 py-1.5 bg-amber-500 text-emerald-950 font-bold rounded-lg">Imprimer</button>
+          <button onclick="closeModal()" class="px-3 py-1.5 bg-slate-200 text-slate-800 font-semibold rounded-lg">Fermer</button>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function openCertificatModal(studentId) {
+  const s = state.students.find(x => x.id === studentId);
+  showModal(`
+    <div class="border-2 border-slate-800 rounded-xl p-6 space-y-4 text-xs">
+      <div class="text-center border-b border-slate-200 pb-3">
+        <div class="font-bold text-emerald-900 uppercase">Ministère de l'Éducation Nationale / Enseignement Technique — Côte d'Ivoire</div>
+        <div class="text-base font-extrabold text-slate-900 mt-1">${CAMPUS_NAMES[s.campus]}</div>
+        <h2 class="text-lg font-extrabold underline mt-3">CERTIFICAT DE SCOLARITÉ (${state.year})</h2>
+      </div>
+      <p class="leading-relaxed text-sm text-slate-800">
+        Je soussigné, Directeur de l'établissement <strong>${CAMPUS_NAMES[s.campus]}</strong>, certifie que l'apprenant(e) :
+      </p>
+      <div class="bg-slate-50 p-4 rounded-xl space-y-1.5 text-sm">
+        <div><strong>Nom & Prénoms :</strong> ${s.nom}</div>
+        <div><strong>Matricule SGSP :</strong> <span class="font-mono">${s.matricule}</span></div>
+        <div><strong>Date de naissance :</strong> ${s.naissance}</div>
+        <div><strong>Classe / Filière inscrite :</strong> ${s.classe}</div>
+      </div>
+      <p class="leading-relaxed text-slate-700">
+        Est régulièrement inscrit(e) dans notre établissement au titre de l'année académique <strong>${state.year}</strong>. En foi de quoi le présent certificat lui est délivré pour servir et valoir ce que de droit.
+      </p>
+      <div class="flex justify-between items-center pt-4">
+        <span class="text-[11px] text-slate-500">Vérification numérique : ${s.matricule}-CI</span>
+        <div class="space-x-2 no-print">
+          <button onclick="window.print()" class="px-3 py-1.5 bg-emerald-800 text-white font-semibold rounded-lg">Imprimer PDF</button>
+          <button onclick="closeModal()" class="px-3 py-1.5 bg-slate-200 text-slate-800 font-semibold rounded-lg">Fermer</button>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function openBulletinModal(studentId) {
+  const s = state.students.find(x => x.id === studentId);
+  const moy = calcMoyenne(s.notes);
+  const mention = getMention(moy);
+  showModal(`
+    <div class="border-2 border-emerald-900 rounded-xl p-6 space-y-4 text-xs">
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <div class="font-bold text-emerald-800">${CAMPUS_NAMES[s.campus]}</div>
+          <h2 class="text-base font-extrabold text-slate-900">BULLETIN DE NOTES — 1ER TRIMESTRE (${state.year})</h2>
+        </div>
+        <span class="font-mono font-bold bg-slate-100 px-2.5 py-1 rounded-md">${s.matricule}</span>
+      </div>
+      <div class="flex justify-between bg-slate-50 p-3 rounded-lg">
+        <span><strong>Élève :</strong> ${s.nom}</span>
+        <span><strong>Classe :</strong> ${s.classe}</span>
+        <span><strong>Absences :</strong> ${s.absences}h</span>
+      </div>
+      <table class="w-full text-left border border-slate-200">
+        <thead class="bg-slate-100">
+          <tr><th class="p-2">Matière</th><th class="p-2">Note /20</th><th class="p-2">Coeff</th><th class="p-2">Total</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          <tr><td class="p-2 font-medium">Mathématiques</td><td class="p-2">${s.notes.maths}</td><td class="p-2">4</td><td class="p-2 font-bold">${(s.notes.maths * 4).toFixed(1)}</td></tr>
+          <tr><td class="p-2 font-medium">Physique-Chimie / Atelier</td><td class="p-2">${s.notes.pc}</td><td class="p-2">3</td><td class="p-2 font-bold">${(s.notes.pc * 3).toFixed(1)}</td></tr>
+          <tr><td class="p-2 font-medium">SVT / Spécialité</td><td class="p-2">${s.notes.svt}</td><td class="p-2">2</td><td class="p-2 font-bold">${(s.notes.svt * 2).toFixed(1)}</td></tr>
+          <tr><td class="p-2 font-medium">Français & Expression</td><td class="p-2">${s.notes.fr}</td><td class="p-2">3</td><td class="p-2 font-bold">${(s.notes.fr * 3).toFixed(1)}</td></tr>
+        </tbody>
+      </table>
+      <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
+        <div>
+          <span class="text-slate-600">Moyenne Trimestrielle :</span>
+          <strong class="text-base text-emerald-950 ml-1">${moy} / 20</strong>
+        </div>
+        <span class="${mention.cls} px-3 py-1 rounded-full font-bold">Mention : ${mention.label}</span>
+      </div>
+      <div class="flex justify-end gap-2 no-print">
+        <button onclick="window.print()" class="px-3 py-1.5 bg-emerald-800 text-white font-semibold rounded-lg">Imprimer Bulletin</button>
+        <button onclick="closeModal()" class="px-3 py-1.5 bg-slate-200 text-slate-800 font-semibold rounded-lg">Fermer</button>
+      </div>
+    </div>
+  `);
+}
+
+// ==================== ACTIONS INTERACTIVES ====================
+function updateGrade(studentId, subject, val) {
+  const s = state.students.find(x => x.id === studentId);
+  const num = Math.max(0, Math.min(20, parseFloat(val) || 0));
+  if (s) {
+    s.notes[subject] = num;
+    renderAll();
+  }
+}
+
+function sendReminder(nom, tel, reste) {
+  state.notifications.unshift({
+    id: Date.now(),
+    date: "À l'instant",
+    canal: "WhatsApp + SMS",
+    cible: `${nom} (${tel})`,
+    message: `Rappel SGSP : Solde de scolarité restant de ${fmtFCFA(reste)}. Règlement possible via Wave ou Orange Money.`
+  });
+  alert(`Relance SMS & WhatsApp envoyée au tuteur de ${nom} (${tel}) pour un solde de ${fmtFCFA(reste)}.`);
+}
+
+function sendBroadcast() {
+  const msg = document.getElementById("broadcastMsg").value.trim();
+  const target = document.getElementById("broadcastTarget").value;
+  if (!msg) return;
+  state.notifications.unshift({
+    id: Date.now(),
+    date: "À l'instant",
+    canal: "SMS + Notification Portail",
+    cible: target,
+    message: msg
+  });
+  renderAll();
+}
+
+function exportPaymentsCSV() {
+  const rows = [
+    ["Recu", "Date", "Matricule", "Apprenant", "Campus", "Mode", "Reference", "Montant_FCFA"],
+    ...state.payments.map(p => [p.recu, p.date, p.matricule, p.eleve, p.campus, p.mode, p.ref, p.montant])
+  ];
+  const csv = rows.map(r => r.join(";")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "journal_encaissements_sgsp.csv";
+  link.click();
+}
+
+// ==================== ROUTEUR PRINCIPAL ====================
+function renderAll() {
+  renderNav();
+  const main = document.getElementById("mainContent");
+  switch (state.activeTab) {
+    case "dashboard": main.innerHTML = renderDashboard(); break;
+    case "apprenants": main.innerHTML = renderApprenants(); break;
+    case "finances": main.innerHTML = renderFinances(); break;
+    case "pedagogie": main.innerHTML = renderPedagogie(); break;
+    case "formation_pro": main.innerHTML = renderFormationPro(); break;
+    case "rh": main.innerHTML = renderRH(); break;
+    case "logistique": main.innerHTML = renderLogistique(); break;
+    case "architecture": main.innerHTML = renderArchitecture(); break;
+    case "portail_parent": main.innerHTML = renderPortailParent(); break;
+  }
+  lucide.createIcons();
+}
+
+// Event listeners
+document.getElementById("roleSwitcher").addEventListener("change", (e) => { state.role = e.target.value; renderAll(); });
+document.getElementById("campusFilter").addEventListener("change", (e) => { state.campus = e.target.value; renderAll(); });
+document.getElementById("yearFilter").addEventListener("change", (e) => { state.year = e.target.value; renderAll(); });
+document.getElementById("globalSearch").addEventListener("input", (e) => { state.search = e.target.value; renderAll(); });
+
+// Initial render
+renderAll();
+</script>
+</body>
+</html>
